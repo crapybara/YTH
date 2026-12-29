@@ -1,0 +1,254 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0b0e14">
+  <title>YTH — YouTube Subtitles &amp; Comments</title>
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <link rel="stylesheet" href="/style.css">
+  <script type="module" src="/app.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="wrap topbar-in">
+      <a class="logo-link" href="/"><img src="/logo.svg" alt="YTH" width="124" height="34"></a>
+      <nav class="topbar-actions">
+        <span id="engine-pill" class="chip"><span id="engine-dot" class="dot"></span><span id="engine-label">yt-dlp</span></span>
+        <button id="proxy-pill" class="chip chip-btn" type="button"><span id="proxy-dot" class="dot"></span><span id="proxy-label">Proxies</span></button>
+        <button id="lan-pill" class="chip chip-btn" type="button" hidden><span id="lan-label">LAN</span></button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap workspace">
+    <aside class="card search-panel" aria-label="Manual search mode">
+      <div class="row-between">
+        <h2>Manual search</h2>
+        <span id="search-sel-badge" class="meta-chip">0 selected</span>
+      </div>
+
+      <form id="search-form" class="search-bar" autocomplete="off">
+        <input id="search-q" type="search" required maxlength="160" placeholder="Search YouTube (e.g. Apple Max Pro)…" spellcheck="false">
+        <button id="search-go" class="btn btn-soft btn-sm" type="submit">Search</button>
+      </form>
+
+      <div class="row-between">
+        <select id="search-mode" class="ctrl-select grow" aria-label="Search mode">
+          <option value="relevance" selected>Relevance</option>
+          <option value="broad">Broad search (all)</option>
+          <option value="newest">Newest first</option>
+          <option value="oldest">Oldest first</option>
+          <option value="popular">Most viewed</option>
+        </select>
+        <button id="search-sel-all" class="btn btn-ghost btn-xs" type="button" hidden>Tick shown</button>
+        <button id="search-clear-sel" class="btn btn-ghost btn-xs" type="button" hidden>Clear</button>
+      </div>
+
+      <button id="search-start" class="btn btn-primary" type="button" disabled>Start (0 selected)</button>
+
+      <div id="search-results" class="search-results">
+        <div class="empty">Search any keyword to browse videos, tick the ones you want, and click Start.</div>
+      </div>
+
+      <button id="search-more" class="btn btn-soft btn-sm" type="button" hidden>Load more</button>
+    </aside>
+
+    <div class="main-col">
+      <div id="env-banner" class="banner" role="alert" hidden></div>
+
+      <section class="card hero">
+      <div>
+        <h1>YouTube subtitles &amp; comments</h1>
+        <p class="sub">Paste a channel, playlist, or single video URL to fetch transcripts and comments.</p>
+      </div>
+
+      <form id="start-form" class="url-bar" autocomplete="off">
+        <input id="channel-url" type="text" required maxlength="300" placeholder="https://www.youtube.com/@handle, playlist, or video URL" spellcheck="false">
+        <button id="clear-btn" class="btn-icon" type="button" aria-label="Clear" hidden>&times;</button>
+        <button id="go-btn" class="btn btn-primary" type="submit">Fetch</button>
+      </form>
+
+      <div class="row-between">
+        <div class="seg" role="group" aria-label="Scope">
+          <button class="seg-btn active" type="button" data-scope="all">All</button>
+          <button class="seg-btn" type="button" data-scope="videos">Videos</button>
+          <button class="seg-btn" type="button" data-scope="shorts">Shorts</button>
+          <button class="seg-btn" type="button" data-scope="streams">Streams</button>
+        </div>
+        <div class="row">
+          <label class="select-wrap">Language
+            <select id="lang">
+              <option value="auto" selected>Original</option>
+              <option value="en">English</option><option value="hi">Hindi</option><option value="mr">Marathi</option>
+              <option value="es">Spanish</option><option value="ja">Japanese</option><option value="de">German</option>
+              <option value="fr">French</option><option value="pt">Portuguese</option><option value="ar">Arabic</option>
+              <option value="ru">Russian</option><option value="ko">Korean</option>
+            </select>
+          </label>
+          <button id="options-toggle" class="btn btn-ghost" type="button" aria-expanded="false">Options</button>
+        </div>
+      </div>
+
+      <div id="options-panel" class="options-panel" hidden>
+        <label class="opt"><input id="timestamps" type="checkbox" checked> <span>Timestamps</span></label>
+        <label class="opt"><input id="fetch-comments" type="checkbox"> <span>Include comments</span></label>
+        <label class="opt"><span>Speed</span>
+          <select id="concurrency" class="ctrl-select">
+            <option value="1">1&times;</option><option value="4">4&times;</option>
+            <option value="6" selected>6&times;</option><option value="10">10&times;</option><option value="16">16&times;</option>
+          </select>
+        </label>
+        <label class="opt"><span>Proxy</span>
+          <select id="proxy-mode" class="ctrl-select">
+            <option value="failover" selected>Auto failover</option>
+            <option value="direct">Direct only</option>
+            <option value="proxy-only">Proxy only</option>
+          </select>
+        </label>
+      </div>
+    </section>
+
+    <section id="job-panel" class="card" hidden>
+      <div class="row-between">
+        <div class="grow">
+          <div class="row">
+            <h2 id="job-channel">Channel</h2>
+            <span id="job-state" class="pill">Scanning</span>
+          </div>
+          <p id="job-msg" class="sub" role="status">Starting…</p>
+          <div class="row meta-inline">
+            <span id="job-rate" class="meta-chip" hidden></span>
+            <span id="job-eta" class="meta-chip" hidden></span>
+            <span id="job-words" class="meta-chip" hidden></span>
+            <span id="job-mode" class="meta-chip" hidden></span>
+          </div>
+        </div>
+        <div class="row">
+          <a id="dl-all" class="btn btn-soft btn-sm" hidden>All (.txt)</a>
+          <a id="dl-md" class="btn btn-soft btn-sm" hidden>All (.md)</a>
+          <a id="dl-zip" class="btn btn-soft btn-sm" hidden>ZIP</a>
+          <button id="retry-btn" class="btn btn-ghost btn-sm" type="button" hidden>Retry</button>
+          <button id="stop-btn" class="btn btn-danger btn-sm" type="button" hidden>Stop</button>
+        </div>
+      </div>
+
+      <div id="dl-parts" class="parts-bar" hidden></div>
+
+      <div class="progress-wrap">
+        <progress id="progress-bar" max="100" value="0"></progress>
+        <span id="stat-pct" class="pct">0%</span>
+      </div>
+
+      <div class="kpis">
+        <div class="kpi"><span>Saved</span><strong id="stat-done" class="ok">0</strong></div>
+        <div class="kpi"><span>Skipped</span><strong id="stat-skip">0</strong></div>
+        <div class="kpi"><span>Failed</span><strong id="stat-err" class="err">0</strong></div>
+        <div class="kpi"><span>Total</span><strong id="stat-total">0</strong></div>
+      </div>
+
+      <div class="row-between toolbar">
+        <div class="seg seg-sm" role="group" aria-label="Filter videos">
+          <button class="seg-btn active" type="button" data-filter="all">All <span id="fc-all">0</span></button>
+          <button class="seg-btn" type="button" data-filter="done">Saved <span id="fc-done">0</span></button>
+          <button class="seg-btn" type="button" data-filter="skipped">Skipped <span id="fc-skipped">0</span></button>
+          <button class="seg-btn" type="button" data-filter="error">Failed <span id="fc-error">0</span></button>
+        </div>
+        <div class="row">
+          <span id="list-count" class="sub"></span>
+          <input id="video-filter" class="search" type="search" placeholder="Filter videos…">
+        </div>
+      </div>
+
+      <div id="video-list" class="list"></div>
+      <div id="video-more-wrap" class="center-row" hidden>
+        <button id="video-more-btn" class="btn btn-ghost btn-sm" type="button">Show 200 more</button>
+        <button id="video-all-btn" class="btn btn-ghost btn-sm" type="button">Show all</button>
+      </div>
+    </section>
+
+    <section id="runs-panel" class="card" hidden>
+      <div class="row-between">
+        <div>
+          <div class="row"><h2>Saved history</h2><span id="runs-total" class="meta-chip">0 transcripts</span></div>
+          <span id="save-path" class="path"></span>
+        </div>
+        <input id="runs-filter" class="search" type="search" placeholder="Search saved…" hidden>
+      </div>
+      <div id="runs-list" class="runs-list"></div>
+    </section>
+    </div>
+  </main>
+
+  <dialog id="preview-dlg" class="modal modal-wide">
+    <div class="dlg-head">
+      <div class="grow"><h2 id="dlg-title">Transcript</h2><p id="dlg-sub" class="sub"></p></div>
+      <div class="row">
+        <button id="dlg-copy" class="btn btn-ghost btn-sm" type="button">Copy</button>
+        <a id="dlg-dl" class="btn btn-soft btn-sm">.txt</a>
+        <button id="dlg-close" class="btn-icon" type="button">&times;</button>
+      </div>
+    </div>
+    <div class="dlg-find">
+      <input id="dlg-search" type="search" placeholder="Search inside transcript…">
+      <span id="dlg-match-count" class="sub"></span>
+    </div>
+    <pre id="dlg-body" class="dlg-body"></pre>
+  </dialog>
+
+  <dialog id="comments-dlg" class="modal modal-wide">
+    <div class="dlg-head">
+      <div class="grow"><h2 id="c-dlg-title">Comments</h2><p id="c-dlg-sub" class="sub"></p></div>
+      <div class="row">
+        <select id="c-sort" class="ctrl-select"><option value="top" selected>Top</option><option value="new">Newest</option></select>
+        <select id="c-limit" class="ctrl-select">
+          <option value="all" selected>All</option><option value="100">100</option>
+          <option value="200">200</option><option value="500">500</option><option value="1000">1,000</option>
+        </select>
+        <button id="c-refresh" class="btn btn-primary btn-sm" type="button">Fetch</button>
+        <button id="c-copy" class="btn btn-ghost btn-sm" type="button" hidden>Copy</button>
+        <a id="c-dl-txt" class="btn btn-soft btn-sm" hidden>.txt</a>
+        <a id="c-dl-json" class="btn btn-ghost btn-sm" hidden>.json</a>
+        <button id="c-close" class="btn-icon" type="button">&times;</button>
+      </div>
+    </div>
+    <div class="dlg-find">
+      <input id="c-search" type="search" placeholder="Filter comments by author or text…">
+      <span id="c-count" class="sub"></span>
+    </div>
+    <div id="c-body" class="c-body"></div>
+    <div id="c-more-wrap" class="center-row c-more" hidden>
+      <button id="c-more-btn" class="btn btn-ghost btn-sm" type="button">Show 250 more</button>
+      <button id="c-all-btn" class="btn btn-ghost btn-sm" type="button">Show all</button>
+    </div>
+  </dialog>
+
+  <dialog id="proxy-dlg" class="modal">
+    <div class="dlg-head">
+      <div class="grow"><h2>Proxy pool</h2><p id="proxy-updated" class="sub">Loading…</p></div>
+      <div class="row">
+        <button id="proxy-refresh-btn" class="btn btn-soft btn-sm" type="button">Refresh feeds</button>
+        <button id="proxy-close" class="btn-icon" type="button">&times;</button>
+      </div>
+    </div>
+    <div class="dlg-scroll">
+      <div class="kpis">
+        <div class="kpi"><span>Total</span><strong id="px-total">0</strong></div>
+        <div class="kpi"><span>Healthy</span><strong id="px-healthy" class="ok">0</strong></div>
+        <div class="kpi"><span>Proven</span><strong id="px-proven">0</strong></div>
+        <div class="kpi"><span>Cooling</span><strong id="px-cooling">0</strong></div>
+      </div>
+      <form id="proxy-add-form" class="stack">
+        <span class="sub">Add custom proxies (prioritized first, saved across refreshes):</span>
+        <textarea id="proxy-custom-text" class="textarea" rows="4" placeholder="host:port&#10;protocol://user:pass@host:port"></textarea>
+        <div class="row-between">
+          <span id="proxy-add-msg" class="sub"></span>
+          <button id="proxy-add-btn" class="btn btn-primary btn-sm" type="submit">Add proxies</button>
+        </div>
+      </form>
+    </div>
+  </dialog>
+
+  <div id="toasts" class="toasts" aria-live="polite"></div>
+</body>
+</html>

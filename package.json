@@ -1,0 +1,14 @@
+{
+  "name": "yth",
+  "version": "1.0.0",
+  "description": "Zero-dependency local web studio for fetching YouTube transcripts and comments across channels, playlists, and single videos.",
+  "type": "module",
+  "license": "MIT",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "start": "node server.ts",
+    "test": "python3 tests/test-queue.py"
+  }
+}

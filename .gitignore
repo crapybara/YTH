@@ -1,0 +1,10 @@
+downloads/
+cookies.txt
+node_modules/
+proxies.txt
+custom-proxies.txt
+.env
+.env.*
+*.log
+.DS_Store
+__pycache__/
